@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      relativeToChangelogFile: true
+      file: 1.0.0/db.20261115-1_create_housekeeping_tables.yaml
+  - include:
+      relativeToChangelogFile: true
+      file: audit-proof/db.changelog-master.yaml

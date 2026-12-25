@@ -1,0 +1,94 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261115-1_create_housekeeping_tables
+      author: Safoev.DZ
+      changes:
+        - createTable:
+            tableName: housekeeping_status
+            columns:
+              - column:
+                  name: room_unit_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_by
+                  type: uuid
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+
+        - sql:
+            sql: |
+              ALTER TABLE housekeeping_status
+                  ADD CONSTRAINT ck_housekeeping_status
+                  CHECK (status IN ('CLEAN', 'DIRTY', 'INSPECTED'));
+
+        - createTable:
+            tableName: maintenance_request
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: room_unit_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reported_by
+                  type: uuid
+              - column:
+                  name: issue
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  defaultValue: OPEN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: resolved_at
+                  type: timestamp with time zone
+
+        - sql:
+            sql: |
+              ALTER TABLE maintenance_request
+                  ADD CONSTRAINT ck_maintenance_status
+                  CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED'));
+
+        - createIndex:
+            indexName: ix_maintenance_room_unit_id
+            tableName: maintenance_request
+            columns:
+              - column:
+                  name: room_unit_id
+        - createIndex:
+            indexName: ix_maintenance_status
+            tableName: maintenance_request
+            columns:
+              - column:
+                  name: status

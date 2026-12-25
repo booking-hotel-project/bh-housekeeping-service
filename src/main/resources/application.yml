@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: bh-housekeeping-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/bh_housekeeping
+    username: postgres
+    password: 233122
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    client-id: bh-housekeeping-service
+    consumer:
+      group-id: bh-housekeeping-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      enable-auto-commit: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    listener:
+      ack-mode: record
+      missing-topics-fatal: false
+
+server:
+  port: 8088
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+
+app:
+  kafka:
+    topics:
+      booking-checked-out: booking.checked_out
+      room-status-changed: room.status_changed
+      room-out-of-service: room.out_of_service
+
+audit-proof:
+  enabled: true
+  chain-id: housekeeping
+  web:
+    enabled: true
+  keys:
+    enabled: true
+    provider: auto
+    algorithm: Ed25519
+    key-id: hotel-housekeeping-local
+    auto:
+      directory: /app/audit-keys/housekeeping
+  checkpoints:
+    enabled: true
+    initial-delay: PT5S
+    fixed-delay: PT10S
